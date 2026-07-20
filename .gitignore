@@ -1,0 +1,39 @@
+# ─── Sensitive / Secret files ───────────────────────────────
+.env
+*.key
+secrets.json
+
+# ─── Python cache ────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyc
+*.pyd
+*.pdb
+.Python
+
+# ─── Virtual environments ─────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+.env.local
+
+# ─── Data output / logs ──────────────────────────────────────
+data/*.csv
+data/*.log
+*.log
+
+# ─── Jupyter checkpoints ─────────────────────────────────────
+.ipynb_checkpoints/
+
+# ─── OS files ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── IDE folders ─────────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.user

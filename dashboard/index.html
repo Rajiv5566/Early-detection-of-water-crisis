@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greater Noida Water Crisis AI Agent | Early Warning System</title>
+  <meta name="description" content="AI-powered early warning system for detecting and preventing water crises in Greater Noida, Gautam Buddh Nagar, UP. Real-time groundwater monitoring, anomaly detection, and evidence-based interventions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Tour Overlay -->
+  <div id="tourOverlay" class="tour-overlay">
+    <div class="tour-overlay-card">
+      <div class="tour-step-badge" id="tourStepBadge">Step 1/7</div>
+      <div class="tour-step-text" id="tourStepText">Preparing tour...</div>
+    </div>
+  </div>
+
+  <!-- ── HEADER ── -->
+  <header class="header" id="mainHeader">
+    <div class="header-brand">
+      <div class="brand-icon">💧</div>
+      <div class="brand-text">
+        <h1 class="brand-title">Greater Noida Water Crisis AI</h1>
+        <span class="brand-subtitle">Early Warning & Intervention System</span>
+      </div>
+    </div>
+    <div class="header-status">
+      <div class="scenario-selector-container">
+        <select id="scenarioSelect" onchange="triggerSimulation(this.value)" class="scenario-select">
+          <option value="normal">🟢 Normal Baseline</option>
+          <option value="watch">🟡 Warning Watch</option>
+          <option value="warning">🟠 Depletion Warning</option>
+          <option value="critical">🔴 Aquifer Crisis</option>
+          <option value="monsoon_failure">🌧️ Monsoon Failure</option>
+          <option value="drought">☀️ Extreme Drought</option>
+        </select>
+      </div>
+      <div class="agent-badge" id="agentBadge">
+        <span class="pulse-dot"></span>
+        <span id="agentStatusText">Initializing Agent...</span>
+      </div>
+      <div class="last-update">
+        <span class="update-label">Last Update:</span>
+        <span id="lastUpdateTime" class="update-time mono">--:--:--</span>
+      </div>
+      <button class="btn-tour" id="btnTour" onclick="startTour()">
+        ▶️ Run Demo
+      </button>
+      <button class="btn-refresh" id="btnRefresh" onclick="triggerCycle()">
+        <span class="refresh-icon">↻</span> Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- ── CRISIS BANNER ── -->
+  <div class="crisis-banner" id="crisisBanner">
+    <div class="banner-content">
+      <span class="banner-emoji" id="bannerEmoji">🟢</span>
+      <div class="banner-text">
+        <span class="banner-level" id="bannerLevel">NORMAL</span>
+        <span class="banner-msg" id="bannerMsg">System monitoring active. All indicators within normal range.</span>
+      </div>
+      <div class="banner-score">
+        <span class="score-label">Crisis Score</span>
+        <span class="score-value" id="bannerScore">0</span>
+        <span class="score-max">/100</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="main-grid">
+
+    <!-- ── ROW 1: KEY METRICS ── -->
+    <section class="metrics-row" id="metricsRow">
+      <div class="metric-card" id="metricReservoir">
+        <div class="metric-icon">🌊</div>
+        <div class="metric-body">
+          <div class="metric-value" id="mvReservoir">--</div>
+          <div class="metric-unit">m</div>
+        </div>
+        <div class="metric-label">Groundwater Depth</div>
+        <div class="metric-sub" id="msTotalMCM">Average: -- meters</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="mbarReservoir" style="width:0%"></div></div>
+      </div>
+      <div class="metric-card" id="metricRainfall">
+        <div class="metric-icon">🌧️</div>
+        <div class="metric-body">
+          <div class="metric-value" id="mvRainfall">--</div>
+          <div class="metric-unit">mm</div>
+        </div>
+        <div class="metric-label">30-Day Avg Rainfall</div>
+        <div class="metric-sub" id="msRainSrc">Source: Open-Meteo API</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="mbarRain" style="width:0%"></div></div>
+      </div>
+      <div class="metric-card" id="metricDeficit">
+        <div class="metric-icon">📉</div>
+        <div class="metric-body">
+          <div class="metric-value" id="mvDeficit">--</div>
+          <div class="metric-unit">MLD</div>
+        </div>
+        <div class="metric-label">Supply Deficit</div>
+        <div class="metric-sub" id="msDeficit">Demand: -- MLD</div>
+        <div class="metric-bar"><div class="metric-bar-fill deficit-bar" id="mbarDeficit" style="width:0%"></div></div>
+      </div>
+      <div class="metric-card" id="metricSupplyHours">
+        <div class="metric-icon">⏱️</div>
+        <div class="metric-body">
+          <div class="metric-value" id="mvHours">--</div>
+          <div class="metric-unit">hrs/day</div>
+        </div>
+        <div class="metric-label">Supply Hours</div>
+        <div class="metric-sub">Normal: 16+ hrs/day</div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="mbarHours" style="width:0%"></div></div>
+      </div>
+      <div class="metric-card" id="metricTanker">
+        <div class="metric-icon">🚚</div>
+        <div class="metric-body">
+          <div class="metric-value" id="mvTanker">--</div>
+          <div class="metric-unit">trips</div>
+        </div>
+        <div class="metric-label">Tanker Demand</div>
+        <div class="metric-sub">Crisis proxy indicator</div>
+        <div class="metric-bar"><div class="metric-bar-fill deficit-bar" id="mbarTanker" style="width:0%"></div></div>
+      </div>
+    </section>
+
+    <!-- ── ROW 2: GAUGE + SECTORS + ALERTS ── -->
+    <section class="row2">
+      <!-- Gauge Panel -->
+      <div class="panel gauge-panel">
+        <div class="panel-header">
+          <span class="panel-title">🎯 Crisis Severity Gauge</span>
+          <span class="panel-badge" id="gaugeBadge">ML Composite Score</span>
+        </div>
+        <div class="gauge-container">
+          <canvas id="gaugeCanvas" width="280" height="160"></canvas>
+          <div class="gauge-center">
+            <div class="gauge-score" id="gaugeScore">0</div>
+            <div class="gauge-label" id="gaugeLabel">Normal</div>
+          </div>
+        </div>
+        <div class="gauge-legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#22c55e"></span>Normal (0-30)</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#eab308"></span>Watch (30-55)</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#f97316"></span>Warning (55-75)</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#ef4444"></span>Critical (75+)</span>
+        </div>
+        <div class="isolation-forest-status" id="isoForestStatus">
+          <span class="iso-icon">🤖</span>
+          <div class="iso-text">
+            <div class="iso-title">Isolation Forest</div>
+            <div class="iso-val" id="isoForestVal">Training...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ground Water Zones -->
+      <div class="panel lakes-panel">
+        <div class="panel-header">
+          <span class="panel-title">🏞️ Water Zones / Sectors</span>
+          <span class="panel-badge">7 Zones Monitored</span>
+        </div>
+        <div class="lakes-list" id="lakesList">
+          <div class="lake-skeleton">Loading water zone data...</div>
+        </div>
+        <div class="lakes-total">
+          <span class="lakes-total-label">Total Population:</span>
+          <span id="lakesTotalCapacity">--</span>
+        </div>
+      </div>
+
+      <!-- Alerts Feed -->
+      <div class="panel alerts-panel">
+        <div class="panel-header">
+          <span class="panel-title">🚨 Live Alert Feed</span>
+          <span class="panel-badge blink" id="alertCount">0 Active</span>
+        </div>
+        <div class="alerts-feed" id="alertsFeed">
+          <div class="alert-item alert-normal">
+            <span class="alert-icon">⏳</span>
+            <div class="alert-text">
+              <div class="alert-msg">Agent initializing — fetching live data...</div>
+              <div class="alert-time">Just now</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ROW 3: CHARTS ── -->
+    <section class="row3">
+      <!-- Groundwater Forecast -->
+      <div class="panel chart-panel">
+        <div class="panel-header">
+          <span class="panel-title">📈 Groundwater Depth Forecast (ARIMA 7-Day)</span>
+          <span class="panel-badge" id="forecastMethod">ARIMA</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="forecastChart"></canvas>
+        </div>
+        <div class="critical-estimate" id="criticalEstimate">
+          <span class="ce-icon">⚠️</span>
+          <span id="ceText">Calculating critical depth breach estimate...</span>
+        </div>
+      </div>
+
+      <!-- Crisis Score History -->
+      <div class="panel chart-panel">
+        <div class="panel-header">
+          <span class="panel-title">📊 Crisis Score History</span>
+          <span class="panel-badge" id="historyCycles">0 cycles</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="historyChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ROW 4: RAINFALL FORECAST + INDICATOR BREAKDOWN ── -->
+    <section class="row4">
+      <!-- Rainfall Forecast -->
+      <div class="panel chart-panel">
+        <div class="panel-header">
+          <span class="panel-title">🌧️ 7-Day Rainfall Forecast</span>
+          <span class="panel-badge">Open-Meteo API</span>
+        </div>
+        <div class="chart-wrapper" style="height:220px">
+          <canvas id="rainfallChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Anomaly Breakdown -->
+      <div class="panel breakdown-panel">
+        <div class="panel-header">
+          <span class="panel-title">🔬 Indicator Anomaly Breakdown</span>
+          <span class="panel-badge">Z-Score Analysis</span>
+        </div>
+        <div class="breakdown-list" id="breakdownList">
+          <div class="breakdown-skeleton">Loading anomaly analysis...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ROW 5: INTERVENTIONS ── -->
+    <section class="interventions-section">
+      <div class="section-header">
+        <h2 class="section-title">💡 Evidence-Based Interventions</h2>
+        <span class="section-sub" id="interventionCount">Calculating recommended actions...</span>
+      </div>
+
+      <div class="interventions-tabs">
+        <button class="tab-btn active" id="tabImmediate" onclick="switchTab('immediate')">
+          🚨 Immediate
+          <span class="tab-count" id="tabCountImmediate">0</span>
+        </button>
+        <button class="tab-btn" id="tabShort" onclick="switchTab('short')">
+          📅 Short-Term
+          <span class="tab-count" id="tabCountShort">0</span>
+        </button>
+        <button class="tab-btn" id="tabLong" onclick="switchTab('long')">
+          🔭 Long-Term
+          <span class="tab-count" id="tabCountLong">0</span>
+        </button>
+      </div>
+
+      <div class="interventions-grid" id="interventionsGrid">
+        <div class="loading-card">
+          <div class="loading-spinner"></div>
+          <p>Loading intervention recommendations...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ROW 6: AI AGENT REASONING PANEL ── -->
+    <section class="agent-reasoning-section">
+      <div class="panel reasoning-panel">
+        <div class="panel-header">
+          <span class="panel-title">🤖 AI Agent Reasoning Log</span>
+          <span class="panel-badge mono" id="cycleCount">Cycle #0</span>
+        </div>
+        <div class="reasoning-content" id="reasoningContent">
+          <div class="reasoning-step">
+            <span class="step-icon">🔄</span>
+            <span class="step-text">Agent initializing — connecting to data sources...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Sources Panel -->
+      <div class="panel sources-panel">
+        <div class="panel-header">
+          <span class="panel-title">📡 Data Sources</span>
+        </div>
+        <div class="sources-list">
+          <div class="source-item">
+            <span class="source-status online">●</span>
+            <div class="source-info">
+              <div class="source-name">Open-Meteo API</div>
+              <div class="source-desc">Greater Noida rainfall & weather</div>
+            </div>
+            <span class="source-tag free">FREE</span>
+          </div>
+          <div class="source-item">
+            <span class="source-status online">●</span>
+            <div class="source-info">
+              <div class="source-name">CGWB Model</div>
+              <div class="source-desc">Groundwater depth monitoring logs</div>
+            </div>
+            <span class="source-tag model">ML</span>
+          </div>
+          <div class="source-item">
+            <span class="source-status online">●</span>
+            <div class="source-info">
+              <div class="source-name">GNIDA Authority Logs</div>
+              <div class="source-desc">Greater Noida supply pipelines & deficits</div>
+            </div>
+            <span class="source-tag model">MODEL</span>
+          </div>
+          <div class="source-item">
+            <span class="source-status online">●</span>
+            <div class="source-info">
+              <div class="source-name">Isolation Forest (sklearn)</div>
+              <div class="source-desc">Multi-variate anomaly detection</div>
+            </div>
+            <span class="source-tag model">ML</span>
+          </div>
+          <div class="source-item">
+            <span class="source-status online">●</span>
+            <div class="source-info">
+              <div class="source-name">ARIMA (statsmodels)</div>
+              <div class="source-desc">7-day groundwater level forecast</div>
+            </div>
+            <span class="source-tag model">ML</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <span>🎓 Data Science Project | Greater Noida Water Crisis Detection AI Agent</span>
+      <span class="footer-sep">|</span>
+      <span>Real-time data via Open-Meteo API · CGWB Groundwater Model · GNIDA Supply Reports</span>
+      <span class="footer-sep">|</span>
+      <span>ML: Isolation Forest + ARIMA + Z-Score</span>
+    </div>
+  </footer>
+
+  <!-- ── FLOATING AI AGENT CHAT ── -->
+  <div class="chat-widget-container" id="chatWidgetContainer">
+    <button class="chat-toggle-btn" onclick="toggleChat()">
+      <span class="chat-btn-icon">💬</span>
+      <span class="chat-btn-text">Ask Water AI</span>
+    </button>
+    
+    <div class="chat-window" id="chatWindow">
+      <div class="chat-header">
+        <div class="chat-header-title">
+          <span class="chat-avatar">🤖</span>
+          <div>
+            <div class="chat-agent-name">Water AI Assistant</div>
+            <div class="chat-agent-status">Online · Ingesting Live Data</div>
+          </div>
+        </div>
+        <button class="chat-close-btn" onclick="toggleChat()">×</button>
+      </div>
+      
+      <div class="chat-body" id="chatBody">
+        <div class="chat-msg agent-msg">
+          Hello! I am the Greater Noida Water AI Agent. Ask me about current groundwater levels, ARIMA forecasting, or policy recommendations.
+        </div>
+      </div>
+      
+      <div class="chat-quick-hints">
+        <button class="hint-btn" onclick="sendQuickHint('What is the current groundwater depth?')">🌊 Groundwater Status</button>
+        <button class="hint-btn" onclick="sendQuickHint('When will groundwater hit the critical limit?')">🔮 Depletion ETA</button>
+        <button class="hint-btn" onclick="sendQuickHint('What are the recommended policies right now?')">💡 Recommended Actions</button>
+      </div>
+      
+      <div class="chat-footer">
+        <input type="text" id="chatInput" placeholder="Ask Water AI..." onkeypress="handleChatKey(event)" />
+        <button onclick="sendChatMessage()" id="chatSendBtn">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
